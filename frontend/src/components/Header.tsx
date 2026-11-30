@@ -5,8 +5,8 @@ import ModeLever from "./ModeLever";
 import StreakGauge from "./StreakGauge";
 import { KingIcon, SoundIcon } from "./Icons";
 
-// Brand, mode control, streak and sound in one row. On phones the wordmark and the switch's label are visually hidden
-// (screen readers still get them) so the row fits and the board keeps the height.
+// Brand, mode control, streak and sound in one row. On phones the wordmark is visually hidden, and below md (768px) so is
+// the switch's label (screen readers still get both), so the row fits and the board keeps the height.
 const Header = ({ mode, onModeChange, streak }: HeaderProps) => {
   const [muted, setMutedState] = useState(isMuted)
 
@@ -34,8 +34,8 @@ const Header = ({ mode, onModeChange, streak }: HeaderProps) => {
             <span className="toggle-base" aria-hidden="true">
               <span className="toggle-bat" />
             </span>
-            <SoundIcon on={!muted} className={`size-4 shrink-0 sm:hidden ${muted ? 'text-fg-subtle' : 'text-fg-muted'}`} />
-            <span className="text-[0.8125rem] font-medium text-fg-muted max-sm:sr-only">Sound</span>
+            <SoundIcon on={!muted} className={`size-4 shrink-0 transition-colors duration-300 ${muted ? 'text-fg-subtle' : 'text-accent'}`} />
+            <span className="text-[0.8125rem] font-medium text-fg-muted max-md:sr-only">Sound</span>
           </label>
         </div>
       </div>
