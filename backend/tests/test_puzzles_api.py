@@ -97,3 +97,36 @@ def test_get_by_id_not_found_has_no_cache_header(client):
 
 def test_daily_cache_header(client):
     assert client.get("/api/puzzles/daily").headers["cache-control"] == "public, max-age=300"
+
+
+def test_random_returns_a_puzzle(client):
+    res = client.get("/api/puzzles/random")
+    assert res.status_code == 200  # also proves /{puzzle_id} doesn't shadow it
+    assert set(res.json()) == PUZZLE_KEYS
+
+
+def test_random_difficulty_filter(client):
+    for _ in range(10):
+        assert client.get("/api/puzzles/random", params={"difficulty": "Hard"}).json()["difficulty"] == "Hard"
+
+
+def test_random_rating_range(client):
+    for _ in range(10):
+        rating = client.get("/api/puzzles/random", params={"min_rating": 1200, "max_rating": 1300}).json()["rating"]
+        assert 1200 <= rating <= 1300
+
+
+def test_random_empty_range_is_404(client):
+    res = client.get("/api/puzzles/random", params={"min_rating": 3000})
+    assert res.status_code == 404
+    assert res.json()["detail"] == "No puzzles match these filters"
+    assert client.get("/api/puzzles/random", params={"min_rating": 1600, "max_rating": 1200}).status_code == 404
+
+
+def test_random_is_not_cached(client):
+    assert client.get("/api/puzzles/random").headers["cache-control"] == "no-store"
+
+
+def test_random_varies(client):
+    ids = {client.get("/api/puzzles/random").json()["id"] for _ in range(20)}
+    assert len(ids) > 1

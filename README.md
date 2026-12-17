@@ -8,6 +8,7 @@ A web app for practising checkmate patterns: solve a new daily puzzle, or browse
 
 - **Daily puzzle.** Everyone gets the same puzzle on a given date, and difficulty rises through the week (mate in 1 on Monday, mate in 3 on Sunday). If you've already solved it, you get a backup puzzle of similar difficulty instead.
 - **Library.** Filter by difficulty and page through the catalogue. The page size adapts so the board and list fit on screen without scrolling.
+- **Random.** Get a random puzzle you haven't solved yet, from any difficulty, one difficulty, or a rating range you type.
 - **Play.** Drag or tap pieces to move. The opponent replies automatically. Hints come in two steps (first the piece, then the move), and you can replay the full solution or reset the puzzle. On the final move, any checkmate counts.
 - **Progress.** Solved puzzles and your daily streak are saved in the browser. There are no accounts.
 - **Sound.** Effects are synthesized with the Web Audio API (no audio files) and can be muted.

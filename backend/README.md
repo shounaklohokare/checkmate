@@ -83,9 +83,10 @@ production to turn off `/docs` and `/openapi.json`.
 | GET    | `/health`              | Liveness check                                            |
 | GET    | `/api/puzzles`         | List puzzles. Query params: `difficulty`, `theme`, `min_rating`, `max_rating`, `mate_in` (1–4 exact, 5 means 5 or more), `limit` (default 50, max 200), `offset` |
 | GET    | `/api/puzzles/daily`   | Today's puzzle from the stored schedule, same for everyone. Optional `date` (`YYYY-MM-DD`, within one day of the server's UTC date, else 422) |
+| GET    | `/api/puzzles/random`  | One random puzzle, a fresh draw on every call (`Cache-Control: no-store`). Query params: `difficulty`, `min_rating`, `max_rating` — 404 if none match |
 | GET    | `/api/puzzles/{id}`    | Single puzzle by id (the human-readable slug, e.g. `p1` or `UPfj4`) — 404 if missing |
 
-`/api/puzzles` and `/api/puzzles/{id}` both return puzzle objects shaped like:
+`/api/puzzles`, `/api/puzzles/daily`, `/api/puzzles/random` and `/api/puzzles/{id}` all return puzzle objects shaped like:
 
 ```json
 {

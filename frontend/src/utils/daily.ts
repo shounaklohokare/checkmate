@@ -26,7 +26,7 @@ const writePin = (today: string, id: string): void => {
 };
 
 /** The first puzzle in the list endpoint's order (rating, then id) that `skip` doesn't rule out. */
-const firstUnskipped = async (params: Record<string, string | number>, skip: (id: string) => boolean): Promise<Puzzle | null> => {
+export const firstUnskipped = async (params: Record<string, string | number>, skip: (id: string) => boolean): Promise<Puzzle | null> => {
   for (let offset = 0, total = 1; offset < total; offset += PAGE_SIZE) {
     const { data } = await api.get<PuzzleList>("/puzzles", { params: { ...params, limit: PAGE_SIZE, offset } });
     const found = data.items.find((p) => !skip(p.id));

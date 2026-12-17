@@ -33,10 +33,15 @@ export const viewState = (
   mode: Mode,
   daily: { puzzle: Puzzle | null; loading: boolean; error: boolean },
   library: { selected: Puzzle | null; error: boolean },
+  random: { puzzle: Puzzle | null; error: boolean },
 ): ViewState => {
   if (mode === 'daily') {
     if (daily.error) return 'error'
     return daily.loading || !daily.puzzle ? 'loading' : 'ready'
+  }
+  if (mode === 'random') {
+    if (!random.puzzle) return random.error ? 'error' : 'loading'
+    return 'ready'
   }
   if (!library.selected) return library.error ? 'error' : 'loading'
   return 'ready'

@@ -105,7 +105,7 @@ export interface GameControlsProps {
   hasNext: boolean
 }
 
-export type Mode = 'daily' | 'library'
+export type Mode = 'daily' | 'library' | 'random'
 
 export interface HeaderProps {
   mode: Mode
@@ -120,6 +120,9 @@ export interface PuzzleBoardProps {
 }
 
 export type Filter = 'All' | Difficulty
+
+/** Why the Random tab has nothing to deal: no puzzles in the range, or none left unsolved. */
+export type RandomEmpty = 'none' | 'exhausted'
 
 export interface PuzzleLibraryProps {
   activeId: string
@@ -144,6 +147,31 @@ export interface LibraryState {
   retry: () => void
 }
 
+/** What useRandomPuzzle returns: the Random tab's range and the puzzle it dealt. */
+export interface RandomState {
+  difficulty: Filter
+  /** Raw rating box text; '' means no limit. */
+  minRating: string
+  maxRating: string
+  puzzle: Puzzle | null
+  loading: boolean
+  error: boolean
+  /** The last deal found nothing to deal; null otherwise. */
+  empty: RandomEmpty | null
+  /** Clears both boxes, then deals from the new difficulty. */
+  setDifficulty: (difficulty: Filter) => void
+  /** Sets the box and the difficulty back to 'All' and drops a deal still in flight; doesn't deal. */
+  setMinRating: (value: string) => void
+  setMaxRating: (value: string) => void
+  /** Deals from the current range. */
+  deal: () => void
+}
+
+export interface RandomColumnProps {
+  random: RandomState
+  /** The puzzle on the board is solved on this browser. */
+  solved: boolean
+}
 
 export const FILTERS: Filter[] = ['All', 'Easy', 'Medium', 'Hard']
 

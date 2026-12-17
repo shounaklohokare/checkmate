@@ -29,23 +29,33 @@ describe('hintLabel', () => {
 describe('viewState', () => {
   const daily = { puzzle: ALT_MATE, loading: false, error: false }
   const library = { selected: MATE_IN_2, error: false }
+  const random = { puzzle: null, error: false }
 
   it('shows the daily while the library has failed with nothing selected', () => {
-    expect(viewState('daily', daily, { selected: null, error: true })).toBe('ready')
+    expect(viewState('daily', daily, { selected: null, error: true }, random)).toBe('ready')
   })
   it('shows the error when the daily fails', () => {
-    expect(viewState('daily', { puzzle: null, loading: false, error: true }, library)).toBe('error')
+    expect(viewState('daily', { puzzle: null, loading: false, error: true }, library, random)).toBe('error')
   })
   it('waits for the daily', () => {
-    expect(viewState('daily', { puzzle: null, loading: true, error: false }, library)).toBe('loading')
+    expect(viewState('daily', { puzzle: null, loading: true, error: false }, library, random)).toBe('loading')
   })
   it('waits for the library until a puzzle is selected', () => {
-    expect(viewState('library', daily, { selected: null, error: false })).toBe('loading')
+    expect(viewState('library', daily, { selected: null, error: false }, random)).toBe('loading')
   })
   it('shows the error when the library fails with nothing selected', () => {
-    expect(viewState('library', daily, { selected: null, error: true })).toBe('error')
+    expect(viewState('library', daily, { selected: null, error: true }, random)).toBe('error')
   })
   it('keeps the library ready once a puzzle is selected despite a later error', () => {
-    expect(viewState('library', daily, { selected: MATE_IN_2, error: true })).toBe('ready')
+    expect(viewState('library', daily, { selected: MATE_IN_2, error: true }, random)).toBe('ready')
+  })
+  it('waits for the first random deal', () => {
+    expect(viewState('random', daily, library, { puzzle: null, error: false })).toBe('loading')
+  })
+  it('shows the error when the first random deal fails', () => {
+    expect(viewState('random', daily, library, { puzzle: null, error: true })).toBe('error')
+  })
+  it('keeps random ready once a puzzle is dealt despite a later error', () => {
+    expect(viewState('random', daily, library, { puzzle: ALT_MATE, error: true })).toBe('ready')
   })
 })

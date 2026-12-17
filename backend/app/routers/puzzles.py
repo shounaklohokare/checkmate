@@ -1,3 +1,4 @@
+import random
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -24,6 +25,29 @@ def get_daily_puzzle(response: Response, day: date | None = Query(None, alias="d
     if puzzle is None:
         raise HTTPException(status_code=404, detail="No puzzles available")
     response.headers["Cache-Control"] = "public, max-age=300"
+    return puzzle
+
+@router.get("/random", response_model=PuzzleRes)
+def get_random_puzzle(
+    response: Response,
+    difficulty: str | None = None,
+    min_rating: int | None = None,
+    max_rating: int | None = None,
+    db: Session = Depends(get_db),
+):
+    query = select(Puzzle)
+    if difficulty:
+        query = query.where(Puzzle.difficulty == difficulty)
+    if min_rating is not None:
+        query = query.where(Puzzle.rating >= min_rating)
+    if max_rating is not None:
+        query = query.where(Puzzle.rating <= max_rating)
+
+    count = db.execute(select(func.count()).select_from(query.subquery())).scalar_one()
+    if count == 0:
+        raise HTTPException(status_code=404, detail="No puzzles match these filters")
+    puzzle = db.execute(query.order_by(Puzzle.id).offset(random.randrange(count)).limit(1)).scalar_one()
+    response.headers["Cache-Control"] = "no-store"
     return puzzle
 
 @router.get("", response_model=PuzzleListRes)
