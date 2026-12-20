@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CabinetDrawerProps } from '../utils/constants'
 
 // On wide screens the side compartment sits beside the board. On phones it becomes a drawer that pulls up from the cabinet's base.
-const CabinetDrawer = ({ label, isDesktop, open, onOpenChange, fill = false, children }: CabinetDrawerProps) => {
+const CabinetDrawer = ({ label, isDesktop, open, onOpenChange, fill = false, toolbar, children }: CabinetDrawerProps) => {
   const sheetRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -64,6 +64,7 @@ const CabinetDrawer = ({ label, isDesktop, open, onOpenChange, fill = false, chi
         }`}
       >
         <div className="sticky top-0 z-10 -mx-3 mb-1 flex shrink-0 items-center justify-end bg-surface px-4 py-1.5">
+          {toolbar && <div className="mr-auto">{toolbar}</div>}
           <button type="button" onClick={() => onOpenChange(false)} className="btn min-h-11 px-3 text-sm">
             Close
           </button>

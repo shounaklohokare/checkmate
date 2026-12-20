@@ -13,6 +13,7 @@ import PuzzleLibrary from "./components/PuzzleLibrary.tsx";
 import DailyColumn from "./components/DailyColumn.tsx";
 import RandomColumn from "./components/RandomColumn.tsx";
 import CabinetDrawer from "./components/CabinetDrawer.tsx";
+import SoundToggle from "./components/SoundToggle.tsx";
 import { SpinnerIcon } from "./components/Icons.tsx";
 import type { Mode, Puzzle } from "./utils/constants.ts";
 import Footer from "./components/Footer.tsx";
@@ -35,6 +36,10 @@ const App = () => {
   const [awaitedPage, setAwaitedPage] = useState<number | null>(null);
 
   const isDesktop = useMediaQuery("(min-width: 64rem)");
+  // Below sm (640px) the header row fits the brand, the three mode tabs and the streak but not the sound switch, which
+  // moves to the drawer's top bar (a second header row would take its height from the board). Only one switch is ever
+  // mounted, so the state it reads on mount can't go stale when the width crosses 640px.
+  const soundInHeader = useMediaQuery("(min-width: 40rem)");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const handleLibrarySelect = (puzzle: Puzzle) => {
@@ -217,6 +222,7 @@ const App = () => {
           mode={mode}
           onModeChange={handleModeChange}
           streak={streak}
+          showSound={soundInHeader}
         />
       </div>
 
@@ -254,7 +260,7 @@ const App = () => {
               {!isDesktop && caption}
             </section>
 
-            <CabinetDrawer label={drawerLabel} isDesktop={isDesktop} open={drawerOpen} onOpenChange={setDrawerOpen} fill>
+            <CabinetDrawer label={drawerLabel} isDesktop={isDesktop} open={drawerOpen} onOpenChange={setDrawerOpen} fill toolbar={soundInHeader ? undefined : <SoundToggle />}>
               <div className="flex min-h-0 flex-1 flex-col gap-3">
                 {/* Desktop: the controls head the side column so the board can take the full height. */}
                 {isDesktop && controls}

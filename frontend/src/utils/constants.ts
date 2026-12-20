@@ -111,6 +111,8 @@ export interface HeaderProps {
   mode: Mode
   onModeChange: (mode: Mode) => void
   streak: number
+  /** False below 640px, where the sound switch sits in the drawer's top bar instead. */
+  showSound: boolean
 }
 
 export interface PuzzleBoardProps {
@@ -205,6 +207,8 @@ export interface CabinetDrawerProps {
   onOpenChange: (open: boolean) => void
   /** Phones: give the sheet its full height, so the content can measure the room it has (Library mode). */
   fill?: boolean
+  /** Phones: shown at the left of the sheet's top bar, opposite Close (the sound switch below 640px). */
+  toolbar?: ReactNode
   children: ReactNode
 }
 
