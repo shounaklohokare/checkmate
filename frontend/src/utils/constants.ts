@@ -200,6 +200,16 @@ export interface DailyColumnProps {
   solvedToday: boolean
 }
 
+export interface FooterProps {
+  /** Shows an "About" button before the credit that reopens the landing page. Omitted, the footer is the credit alone. */
+  onAbout?: () => void
+}
+
+export interface LandingProps {
+  /** Opens today's puzzle. */
+  onPlay: () => void
+}
+
 export interface CabinetDrawerProps {
   label: string
   isDesktop: boolean

@@ -17,6 +17,8 @@ import SoundToggle from "./components/SoundToggle.tsx";
 import { SpinnerIcon } from "./components/Icons.tsx";
 import type { Mode, Puzzle } from "./utils/constants.ts";
 import Footer from "./components/Footer.tsx";
+import Landing from "./components/Landing.tsx";
+import { markIntroSeen, shouldShowLanding } from "./utils/intro.ts";
 import { loadDaily } from "./utils/daily.ts";
 import { viewState } from "./utils/utils.ts";
 import SolvedCard from "./components/SolvedCard.tsx";
@@ -48,6 +50,7 @@ const App = () => {
   };
 
   const { solvedIds, streak, markSolved } = useProgress();
+  const [showLanding, setShowLanding] = useState(() => shouldShowLanding(solvedIds.size));
   const random = useRandomPuzzle(solvedIds);
 
   // The first visit to Random deals; afterwards the dealt puzzle waits there across mode switches.
@@ -113,7 +116,8 @@ const App = () => {
 
   const activePuzzle = mode === "daily" ? dailyPuzzle : mode === "library" ? selectedPuzzle : random.puzzle;
 
-  const game = usePuzzleGame(activePuzzle);
+  // Held at null behind the landing page: the setup move must not play unseen, and Play starts the puzzle fresh.
+  const game = usePuzzleGame(showLanding ? null : activePuzzle);
 
   useEffect(() => {
     if (game.isSolved && !game.revealed && activePuzzle) {
@@ -157,6 +161,14 @@ const App = () => {
   // In Random mode Next deals another from the panel's range, unless the last deal came back empty.
   const hasNext = mode === "random" ? random.empty === null : Boolean(nextPuzzle) || hasNextPage;
 
+  const handlePlay = () => {
+    markIntroSeen();
+    setMode("daily");
+    setShowLanding(false);
+    // On phones About lives inside the open drawer, and Play is the landing page's only exit (the Random-mode effect can also open the drawer behind it): close it so the setup move isn't played unseen.
+    setDrawerOpen(false);
+  };
+
   const handleNext = (): void => {
     if (mode === "random") {
       random.deal();
@@ -199,6 +211,8 @@ const App = () => {
       <span className="text-[1rem] font-medium text-fg-muted">Loading puzzles…</span>
     </div>
   ) : null;
+
+  if (showLanding) return <Landing onPlay={handlePlay} />;
 
   if (status && !inShell) return status;
 
@@ -291,7 +305,7 @@ const App = () => {
                 {/* On phones the drawer handle owns the bottom edge, so the credit rides at the foot of the drawer. */}
                 {!isDesktop && (
                   <div className="mt-auto">
-                    <Footer />
+                    <Footer onAbout={() => setShowLanding(true)} />
                   </div>
                 )}
               </div>
@@ -302,7 +316,7 @@ const App = () => {
 
       {isDesktop && (
         <div className="shrink-0">
-          <Footer />
+          <Footer onAbout={() => setShowLanding(true)} />
         </div>
       )}
     </div>
