@@ -25,36 +25,48 @@ describe('RandomColumn', () => {
   it('deals once when the form is submitted, without reloading', () => {
     const random = state()
     render(<RandomColumn random={random} solved={false} />)
-    const form = screen.getByLabelText('Lowest rating').closest('form')!
+    const form = screen.getByRole('button', { name: 'New puzzle' }).closest('form')!
     const submit = createEvent.submit(form)
     fireEvent(form, submit)
     expect(random.deal).toHaveBeenCalledTimes(1)
     expect(submit.defaultPrevented).toBe(true)
   })
-  it('labels All as Any and picks a difficulty', () => {
+  it('offers one choice, from Any to Custom', () => {
+    const random = state({ difficulty: 'Medium' })
+    render(<RandomColumn random={random} solved={false} />)
+    const radios = screen.getAllByRole('radio') as HTMLInputElement[]
+    expect(radios.map((r) => r.closest('label')!.textContent)).toEqual(['Any', 'Easy', 'Medium', 'Hard', 'Custom'])
+    expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(['Medium'])
+  })
+  it('picks without dealing', () => {
     const random = state()
     render(<RandomColumn random={random} solved={false} />)
-    expect(screen.getByLabelText('Any')).toBeTruthy()
     fireEvent.click(screen.getByLabelText('Hard'))
-    expect(random.setDifficulty).toHaveBeenCalledWith('Hard')
+    fireEvent.click(screen.getByLabelText('Custom'))
+    expect(vi.mocked(random.setDifficulty).mock.calls).toEqual([['Hard'], ['Custom']])
+    expect(random.deal).not.toHaveBeenCalled()
   })
-  it('selects no difficulty while a range is typed', () => {
-    const { container, rerender } = render(<RandomColumn random={state({ minRating: '1200' })} solved={false} />)
-    expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toHaveLength(0)
-    expect(container.querySelector('.segmented-thumb')).toBeNull()
-    rerender(<RandomColumn random={state({ difficulty: 'Hard' })} solved={false} />)
-    expect((screen.getByLabelText('Hard') as HTMLInputElement).checked).toBe(true)
+  it('makes New puzzle the main button, unless quiet', () => {
+    const { rerender } = render(<RandomColumn random={state()} solved={false} />)
+    const button = () => screen.getByRole('button', { name: 'New puzzle' })
+    expect(button().classList.contains('btn-primary')).toBe(true)
+    rerender(<RandomColumn random={state()} solved quiet />)
+    expect(button().classList.contains('btn-primary')).toBe(false)
   })
-  it('clears a typed range when Any is clicked', () => {
-    const random = state({ minRating: '1200' })
+  it('says which ratings the picked difficulty covers', () => {
+    const { rerender } = render(<RandomColumn random={state({ difficulty: 'Medium' })} solved={false} />)
+    expect(screen.getByText(/^Rated/).textContent).toBe('Rated 1500 to 1999')
+    expect(screen.queryByLabelText('Lowest rating')).toBeNull()
+    rerender(<RandomColumn random={state()} solved={false} />)
+    expect(screen.getByText(/^Rated/).textContent).toBe('Rated 800 to 2569')
+  })
+  it('turns the two ratings into boxes for Custom', () => {
+    const random = state({ difficulty: 'Custom', minRating: '1200' })
     render(<RandomColumn random={random} solved={false} />)
-    fireEvent.click(screen.getByLabelText('Any'))
-    expect(random.setDifficulty).toHaveBeenCalledWith('All')
-  })
-  it('passes typed ratings up', () => {
-    const random = state()
-    render(<RandomColumn random={random} solved={false} />)
-    fireEvent.change(screen.getByLabelText('Highest rating'), { target: { value: '1600' } })
+    expect((screen.getByLabelText('Lowest rating') as HTMLInputElement).value).toBe('1200')
+    const highest = screen.getByLabelText('Highest rating') as HTMLInputElement
+    expect(highest.placeholder).toBe('2569')
+    fireEvent.change(highest, { target: { value: '1600' } })
     expect(random.setMaxRating).toHaveBeenCalledWith('1600')
   })
   it('says when the range has no puzzles', () => {

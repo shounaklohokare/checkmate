@@ -289,7 +289,7 @@ const App = () => {
                 ) : mode === "random" ? (
                   <>
                     {isDesktop && caption}
-                    <RandomColumn random={random} solved={activePuzzle ? solvedIds.has(activePuzzle.id) : false} />
+                    <RandomColumn random={random} solved={activePuzzle ? solvedIds.has(activePuzzle.id) : false} quiet={isDesktop && game.isSolved} />
                   </>
                 ) : (
                   <>

@@ -123,6 +123,9 @@ export interface PuzzleBoardProps {
 
 export type Filter = 'All' | Difficulty
 
+/** The Random tab's Difficulty choice: a filter, or 'Custom' for a typed rating range. */
+export type RandomPick = Filter | 'Custom'
+
 /** Why the Random tab has nothing to deal: no puzzles in the range, or none left unsolved. */
 export type RandomEmpty = 'none' | 'exhausted'
 
@@ -151,8 +154,8 @@ export interface LibraryState {
 
 /** What useRandomPuzzle returns: the Random tab's range and the puzzle it dealt. */
 export interface RandomState {
-  difficulty: Filter
-  /** Raw rating box text; '' means no limit. */
+  difficulty: RandomPick
+  /** Raw rating box text, used only while difficulty is 'Custom'; '' means no limit. */
   minRating: string
   maxRating: string
   puzzle: Puzzle | null
@@ -160,9 +163,8 @@ export interface RandomState {
   error: boolean
   /** The last deal found nothing to deal; null otherwise. */
   empty: RandomEmpty | null
-  /** Clears both boxes, then deals from the new difficulty. */
-  setDifficulty: (difficulty: Filter) => void
-  /** Sets the box and the difficulty back to 'All' and drops a deal still in flight; doesn't deal. */
+  /** The three setters drop a deal still in flight and never deal. 'Custom' fills the boxes from the difficulty it replaces, until a rating is typed. */
+  setDifficulty: (difficulty: RandomPick) => void
   setMinRating: (value: string) => void
   setMaxRating: (value: string) => void
   /** Deals from the current range. */
@@ -173,9 +175,19 @@ export interface RandomColumnProps {
   random: RandomState
   /** The puzzle on the board is solved on this browser. */
   solved: boolean
+  /** Another button on screen is the main one (Next puzzle, on desktop after a solve), so New puzzle is a plain one. */
+  quiet?: boolean
 }
 
 export const FILTERS: Filter[] = ['All', 'Easy', 'Medium', 'Hard']
+
+/** The lowest and highest rating behind each filter: update them if the puzzle set is rebuilt. */
+export const RATING_BANDS: Record<Filter, [low: number, high: number]> = {
+  All: [800, 2569],
+  Easy: [800, 1499],
+  Medium: [1500, 1999],
+  Hard: [2000, 2569],
+}
 
 export interface ModeLeverProps {
   mode: Mode

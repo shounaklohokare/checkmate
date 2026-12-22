@@ -64,7 +64,7 @@ The committed `puzzles.db` holds 50,000 puzzles and the `daily_schedule` table,
 so there is nothing to seed for local development.
 
 Each scheduled date has one puzzle from its weekday's pool in `app/daily.py`
-(Monday mate in 1 rated 800–999 up to Sunday mate in 3 rated 1400–1799). A date
+(Monday mate in 1 rated 800–1049 up to Sunday mate in 3 rated 1400–1799). A date
 with no row falls back to a mate-in-1–2 puzzle rated under 1500.
 
 ## Run the API

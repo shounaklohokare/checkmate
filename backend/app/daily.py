@@ -7,8 +7,8 @@ from app.models import DailySchedule, Puzzle
 
 # Weekday (Monday = 0) -> (mate_in, min_rating, max_rating), inclusive.
 POOLS: dict[int, tuple[int, int, int]] = {
-    0: (1, 800, 999),
-    1: (1, 1000, 1199),
+    0: (1, 800, 1049),
+    1: (1, 1050, 1199),
     2: (2, 800, 1199),
     3: (2, 1200, 1399),
     4: (2, 1400, 1799),

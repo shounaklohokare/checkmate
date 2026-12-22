@@ -25,23 +25,26 @@ const stub = (opts: { draws?: Puzzle[]; randomError?: unknown; list?: Puzzle[] }
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('randomParams', () => {
-  it('sends only the difficulty when one is picked', () => {
-    expect(randomParams('Hard', '', '')).toEqual({ difficulty: 'Hard' })
+  it('sends only the difficulty when one is picked, whatever the boxes hold', () => {
+    expect(randomParams('Hard', '1200', '1600')).toEqual({ difficulty: 'Hard' })
   })
-  it('sends nothing for All with empty boxes', () => {
-    expect(randomParams('All', '', '')).toEqual({})
+  it('sends nothing for All, whatever the boxes hold', () => {
+    expect(randomParams('All', '1200', '1600')).toEqual({})
+  })
+  it('sends nothing for Custom with empty boxes', () => {
+    expect(randomParams('Custom', '', '')).toEqual({})
   })
   it('sends each filled box as a whole number', () => {
-    expect(randomParams('All', ' 1200 ', '1499.9')).toEqual({ min_rating: 1200, max_rating: 1499 })
+    expect(randomParams('Custom', ' 1200 ', '1499.9')).toEqual({ min_rating: 1200, max_rating: 1499 })
   })
   it('ignores a box that is not a number', () => {
-    expect(randomParams('All', 'abc', '1600')).toEqual({ max_rating: 1600 })
+    expect(randomParams('Custom', 'abc', '1600')).toEqual({ max_rating: 1600 })
   })
   it('caps a huge rating at 1000000', () => {
-    expect(randomParams('All', '1e21', '12345678901234567890')).toEqual({ min_rating: 1000000, max_rating: 1000000 })
+    expect(randomParams('Custom', '1e21', '12345678901234567890')).toEqual({ min_rating: 1000000, max_rating: 1000000 })
   })
   it('raises a negative rating to 0', () => {
-    expect(randomParams('All', '-50', '')).toEqual({ min_rating: 0 })
+    expect(randomParams('Custom', '-50', '')).toEqual({ min_rating: 0 })
   })
 })
 

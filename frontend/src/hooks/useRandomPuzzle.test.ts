@@ -32,32 +32,51 @@ describe('useRandomPuzzle', () => {
     expect(result.current.empty).toBeNull()
   })
 
-  it('deals with only the picked difficulty and clears the boxes', async () => {
+  it('changes the difficulty without dealing; the next deal uses it', async () => {
     pick.mockResolvedValue(A)
     const { result } = renderHook(() => useRandomPuzzle(new Set()))
-    act(() => result.current.setMinRating('1200'))
     act(() => result.current.setDifficulty('Hard'))
-    await waitFor(() => expect(result.current.puzzle?.id).toBe('A'))
-    expect(result.current.minRating).toBe('')
     expect(result.current.difficulty).toBe('Hard')
-    expect(pick.mock.calls[pick.mock.calls.length - 1][0]).toEqual({ difficulty: 'Hard' })
-  })
-
-  it('switches back to All when a rating is typed, without dealing', async () => {
-    pick.mockResolvedValue(A)
-    const { result } = renderHook(() => useRandomPuzzle(new Set()))
-    act(() => result.current.setDifficulty('Easy'))
-    await waitFor(() => expect(result.current.puzzle?.id).toBe('A'))
-    expect(pick).toHaveBeenCalledTimes(1)
-
-    act(() => result.current.setMinRating('1200'))
-    expect(result.current.difficulty).toBe('All')
-    expect(pick).toHaveBeenCalledTimes(1)
+    expect(result.current.loading).toBe(false)
+    expect(pick).not.toHaveBeenCalled()
 
     act(() => result.current.deal())
-    await waitFor(() => expect(pick).toHaveBeenCalledTimes(2))
-    expect(pick.mock.calls[1][0]).toEqual({ min_rating: 1200 })
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.puzzle?.id).toBe('A'))
+    expect(pick.mock.calls[0][0]).toEqual({ difficulty: 'Hard' })
+  })
+
+  it('opens Custom on the numbers of the difficulty it replaces', () => {
+    const { result } = renderHook(() => useRandomPuzzle(new Set()))
+    act(() => result.current.setDifficulty('Custom'))
+    expect([result.current.minRating, result.current.maxRating]).toEqual(['800', '2569'])
+
+    act(() => result.current.setDifficulty('Medium'))
+    act(() => result.current.setDifficulty('Custom'))
+    expect([result.current.minRating, result.current.maxRating]).toEqual(['1500', '1999'])
+  })
+
+  it('keeps a typed range when Custom is left and picked again', () => {
+    const { result } = renderHook(() => useRandomPuzzle(new Set()))
+    act(() => result.current.setDifficulty('Custom'))
+    act(() => result.current.setMinRating('1200'))
+    act(() => result.current.setMaxRating('1600'))
+    act(() => result.current.setDifficulty('Easy'))
+    act(() => result.current.setDifficulty('Custom'))
+    expect([result.current.minRating, result.current.maxRating]).toEqual(['1200', '1600'])
+  })
+
+  it('deals from the typed range in Custom, but not while typing', async () => {
+    pick.mockResolvedValue(A)
+    const { result } = renderHook(() => useRandomPuzzle(new Set()))
+    act(() => result.current.setDifficulty('Custom'))
+    act(() => result.current.setMinRating('1200'))
+    act(() => result.current.setMaxRating(''))
+    expect(result.current.difficulty).toBe('Custom')
+    expect(pick).not.toHaveBeenCalled()
+
+    act(() => result.current.deal())
+    await waitFor(() => expect(result.current.puzzle?.id).toBe('A'))
+    expect(pick.mock.calls[0][0]).toEqual({ min_rating: 1200 })
   })
 
   it('skips solved puzzles and the one on the board', async () => {
@@ -86,6 +105,16 @@ describe('useRandomPuzzle', () => {
     expect(result.current.puzzle?.id).toBe('A')
 
     act(() => result.current.setMaxRating('1600'))
+    expect(result.current.empty).toBeNull()
+  })
+
+  it('clears an empty result when a difficulty is picked', async () => {
+    pick.mockResolvedValueOnce('none')
+    const { result } = renderHook(() => useRandomPuzzle(new Set()))
+    act(() => result.current.deal())
+    await waitFor(() => expect(result.current.empty).toBe('none'))
+
+    act(() => result.current.setDifficulty('Easy'))
     expect(result.current.empty).toBeNull()
   })
 
@@ -154,6 +183,21 @@ describe('useRandomPuzzle', () => {
     pick.mockReturnValueOnce(new Promise<Puzzle>((resolve) => { resolvePending = resolve }))
     act(() => result.current.deal())
     act(() => result.current.setMinRating('1200'))
+    await act(async () => resolvePending(B))
+    expect(result.current.puzzle?.id).toBe('A')
+    expect(result.current.loading).toBe(false)
+  })
+
+  it('drops a pending deal when a difficulty is picked', async () => {
+    pick.mockResolvedValueOnce(A)
+    const { result } = renderHook(() => useRandomPuzzle(new Set()))
+    act(() => result.current.deal())
+    await waitFor(() => expect(result.current.puzzle?.id).toBe('A'))
+
+    let resolvePending: (p: Puzzle) => void = () => {}
+    pick.mockReturnValueOnce(new Promise<Puzzle>((resolve) => { resolvePending = resolve }))
+    act(() => result.current.deal())
+    act(() => result.current.setDifficulty('Hard'))
     await act(async () => resolvePending(B))
     expect(result.current.puzzle?.id).toBe('A')
     expect(result.current.loading).toBe(false)
